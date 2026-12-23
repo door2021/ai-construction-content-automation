@@ -1,0 +1,1304 @@
+{
+  "name": "AI-Powered Construction Video Production Agency",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 3. 🎬 Generate videos\n",
+        "height": 676,
+        "width": 1488,
+        "color": 6
+      },
+      "id": "366a034e-5d3d-43bf-9bf0-be96a10c782d",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        480,
+        -208
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "id": "28760e48-fc49-4c38-b85f-58480a420fb2",
+      "name": "Once Per Day",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [
+        -1056,
+        0
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1vkYVtPcrz2yDlhtTu0J0ZXRP6nSgs6-qfAn_-26zOqc",
+          "mode": "list",
+          "cachedResultName": "AI Powered Construction Video Agency",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vkYVtPcrz2yDlhtTu0J0ZXRP6nSgs6-qfAn_-26zOqc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vkYVtPcrz2yDlhtTu0J0ZXRP6nSgs6-qfAn_-26zOqc/edit#gid=0"
+        },
+        "options": {}
+      },
+      "id": "8deb19a9-db52-49c5-aeeb-61af833bf170",
+      "name": "Load Google Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        -592,
+        0
+      ],
+      "typeVersion": 4.5,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fyOCEVnRhrsr9zAL",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst input = $input.first().json;\n\n// Get the LLM response.\n// Basic LLM Chain commonly returns its result in \"text\".\nconst raw =\n    input.text ??\n    input.output ??\n    input.response ??\n    input.choices?.[0]?.message?.content;\n\nif (!raw) {\n    throw new Error(\"LLM response is empty or missing\");\n}\n\n// Parse JSON response\nlet data;\n\ntry {\n    data = typeof raw === \"string\" ? JSON.parse(raw) : raw;\n} catch (error) {\n    throw new Error(\"LLM returned invalid JSON: \" + error.message);\n}\n\n// Validate service and videos\nif (!data.service_id || !data.service_name) {\n    throw new Error(\"Missing service information\");\n}\n\nif (!Array.isArray(data.videos) || data.videos.length !== 2) {\n    throw new Error(\"Expected exactly two video concepts\");\n}\n\n// Create one n8n item per video\nconst today = new Date().toISOString().slice(0, 10);\n\nreturn data.videos.map(video => ({\n    json: {\n        video_id: `${data.service_id}-${today}-V${video.video_number}`,\n        service_id: data.service_id,\n        service_name: data.service_name,\n        video_number: video.video_number,\n        topic: video.topic,\n        title: video.title,\n        content_angle: video.content_angle,\n        target_audience: video.target_audience,\n        hook: video.hook,\n        concept: video.concept,\n        key_message: video.key_message,\n        call_to_action: video.call_to_action\n    }\n}));\n"
+      },
+      "id": "83f02035-f290-4bc9-8af7-94fa9cdc6b7a",
+      "name": "Create List",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        240,
+        -80
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "content": "# 🤖 AI-Powered Construction Video Production Agency with Gemini\n\n## 📃Before you get started, you'll need:\n- [n8n installation](https://n8n.partnerlinks.io/n8nTTVideoGenTemplate) (tested on version 1.81.4)\n- [Gemini API Key]\n- Google Sheets API enabled in [Google Cloud Console](https://console.cloud.google.com/apis/api/sheets.googleapis.com/overview)\n- Google Drive API enabled in [Google Cloud Console](https://console.cloud.google.com/apis/api/drive.googleapis.com/overview)\n- Google Youtube Data API enabled in [Google Cloud Console](https://console.cloud.google.com/apis/api/drive.googleapis.com/overview)\n- OAuth 2.0 Client ID and Client Secret from your [Google Cloud Console Credentials](https://console.cloud.google.com/apis/credentials)\n",
+        "height": 420,
+        "width": 620
+      },
+      "id": "c6fb9f86-c361-48db-8941-1d99a1998e29",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        896,
+        -736
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "35659353-d8e2-4677-876b-401b549605a0",
+              "name": "PiAPI Key",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "c4927dd6-c597-48fe-b7c1-bbffcf5ff02f",
+              "name": "ElevenLabs API Key",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "f5e90c05-dd24-4918-9005-4c87a4fb344d",
+              "name": "Creatomate API Key",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "d0ebba50-5a99-4090-adcb-d18aa0b21be2",
+              "name": "Creatomate Template ID",
+              "type": "string",
+              "value": ""
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bd27ff17-81bf-40cd-a81c-f6195f7ba72b",
+      "name": "Set API Keys",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -800,
+        0
+      ],
+      "notesInFlow": true,
+      "typeVersion": 3.4,
+      "notes": "SET BEFORE STARTING"
+    },
+    {
+      "parameters": {
+        "content": "## DO THIS FIRST\n",
+        "height": 220,
+        "width": 220,
+        "color": 3
+      },
+      "id": "206c5903-9647-4d46-adfc-11ed7fa09af4",
+      "name": "Sticky Note6",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -848,
+        -64
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2681c0e9-aa45-4f0f-8933-6e6de324c7aa",
+              "operator": {
+                "type": "array",
+                "operation": "lengthGt",
+                "rightType": "number"
+              },
+              "leftValue": "={{$input.all()}}",
+              "rightValue": 1
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "091265db-05b4-4840-bb40-de7084964fa1",
+      "name": "Validate list formatting",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        240,
+        48
+      ],
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "content": "## 6. Upload to all social networks",
+        "height": 680,
+        "width": 1472
+      },
+      "id": "89ded5be-d736-4a53-a5c1-b44d67494f0e",
+      "name": "Sticky Note7",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2064,
+        -192
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1040,
+        160
+      ],
+      "id": "594862d0-4c81-4f3d-b705-3e1c85d1ecc0",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        272
+      ],
+      "id": "29a126ce-11b4-4bb5-a708-7bf957ceed0b",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "EJucfXuEjhSupCAk",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=You are a senior construction marketing strategist for US-based construction and remodeling companies.\n\n**Service:**\n- ID: {{ $json.service_id }}\n- Name: {{ $json.service_name }}\n- Description: {{ $json.service_description }}\n\n**Task:**\n\n1. Generate two distinct content topics for this service.\n2. Develop two different video concepts under each topic (four candidates total).\n3. Evaluate candidates based on audience relevance, hook strength, visual potential, usefulness, and uniqueness.\n4. Select the strongest concept from each topic.\n5. Return exactly TWO finalized videos, one per topic.\n\n**Video requirements:**\n- 30 seconds, vertical 9:16.\n- Target US homeowners.\n- Strong opening hook within 3 seconds.\n- Realistic and suitable for AI-generated construction visuals.\n- No voiceover required.\n\n**Return valid JSON only:**\n\n{\n  \"service_id\": \"\",\n  \"service_name\": \"\",\n  \"videos\": [\n    {\n      \"video_number\": 1,\n      \"topic\": \"\",\n      \"title\": \"\",\n      \"content_angle\": \"\",\n      \"hook\": \"\",\n      \"concept\": \"\",\n      \"key_message\": \"\",\n      \"call_to_action\": \"\"\n    },\n    {\n      \"video_number\": 2,\n      \"topic\": \"\",\n      \"title\": \"\",\n      \"content_angle\": \"\",\n      \"hook\": \"\",\n      \"concept\": \"\",\n      \"key_message\": \"\",\n      \"call_to_action\": \"\"\n    }\n  ]\n}\n\nEnsure both selected videos have distinct topics and creative approaches."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        -64,
+        0
+      ],
+      "id": "ecaf8416-13f7-481d-98f5-b94a54873172",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "jsCode": "const services = $input.all().map(item => item.json);\n\nconst selected = services\n  .filter(s => s.service_id && s.service_name)\n  .sort((a, b) => {\n    const dateA = a.last_used || \"0000-00-00\";\n    const dateB = b.last_used || \"0000-00-00\";\n\n    return dateA.localeCompare(dateB);\n  })[0];\n\nif (!selected) {\n  throw new Error(\"No services available\");\n}\n\nconst today = new Date().toISOString().slice(0, 10);\n\nreturn [{\n  json: {\n    service_id: selected.service_id,\n    service_name: selected.service_name,\n    service_description: selected.description,\n    last_used: today\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -368,
+        0
+      ],
+      "id": "d0bddacc-8dd3-482a-9d50-c7fe7a13742b",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1vkYVtPcrz2yDlhtTu0J0ZXRP6nSgs6-qfAn_-26zOqc",
+          "mode": "list",
+          "cachedResultName": "AI Powered Construction Video Agency",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vkYVtPcrz2yDlhtTu0J0ZXRP6nSgs6-qfAn_-26zOqc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vkYVtPcrz2yDlhtTu0J0ZXRP6nSgs6-qfAn_-26zOqc/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "service_id": "={{ $json.service_id }}",
+            "last_used": "={{ $json.last_used }}"
+          },
+          "matchingColumns": [
+            "service_id"
+          ],
+          "schema": [
+            {
+              "id": "service_id",
+              "displayName": "service_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "service_name",
+              "displayName": "service_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "last_used",
+              "displayName": "last_used",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -368,
+        224
+      ],
+      "id": "6cf524af-f90a-451c-987d-d691ee7cf8b2",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fyOCEVnRhrsr9zAL",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "1. Ideas Generation",
+        "height": 688,
+        "width": 1520
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1104,
+        -208
+      ],
+      "typeVersion": 1,
+      "id": "0715e2ce-9e33-491e-a53a-f6f6be8ad5a2",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "2423d4c9-df7c-4e03-9dae-368f461e7e7a",
+              "leftValue": "={{ $json.is_processing }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "f53d100a-de2c-4e3e-9dc3-43444b66a83e",
+              "leftValue": "={{ $json.is_failed }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1440,
+        -128
+      ],
+      "id": "d06f70e8-6162-4635-ad7e-f3b72894afe9",
+      "name": "Fail Check"
+    },
+    {
+      "parameters": {
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.2,
+      "position": [
+        1616,
+        -144
+      ],
+      "id": "6239e35a-de7d-4bc7-8322-aca48ae01c25",
+      "name": "Wait to retry",
+      "webhookId": "9fcfdc68-f585-4979-934d-446aad6f4e6f"
+    },
+    {
+      "parameters": {
+        "name": "={{ $json.drive_file_name }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "root",
+          "cachedResultName": "/ (Root folder)"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        640,
+        224
+      ],
+      "id": "934689d5-d704-4036-aa1a-ccbed0a5c35f",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "aN4XKnNRExZ3gkzn",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.2,
+      "position": [
+        896,
+        -128
+      ],
+      "id": "6e28abf1-88da-44fb-b024-0eb0c63c9b01",
+      "name": "Wait 5 mins",
+      "webhookId": "f0e3acbe-096f-4a23-a742-b1009ca6b7d6"
+    },
+    {
+      "parameters": {
+        "jsCode": "function safeAllItems(nodeName) {\n  try {\n    return $(nodeName).all() || [];\n  } catch {\n    return [];\n  }\n}\n\nfunction safeAllJson(nodeName) {\n  return safeAllItems(nodeName).map((i) => i?.json || {});\n}\n\nfunction getInteractionId(obj = {}) {\n  return (\n    obj.interaction_id ||\n    obj.id ||\n    obj.name?.split('/').pop() ||\n    obj.data?.id ||\n    obj.response?.id ||\n    null\n  );\n}\n\nfunction sanitizeSlug(val, maxLen = 48) {\n  return String(val || '')\n    .replace(/\\u2011/g, '-')\n    .normalize('NFKD')\n    .replace(/[\\u0300-\\u036f]/g, '')\n    .replace(/[^a-zA-Z0-9_-]+/g, '-')\n    .replace(/-{2,}/g, '-')\n    .replace(/^-+|-+$/g, '')\n    .slice(0, maxLen);\n}\n\nfunction normalizeText(val = '') {\n  return String(val || '')\n    .toLowerCase()\n    .replace(/[^a-z0-9]+/g, ' ')\n    .trim();\n}\n\nfunction findBase64Video(obj) {\n  if (!obj || typeof obj !== 'object') return null;\n\n  // 1. Gemini Interactions steps[].content[].data\n  const steps = Array.isArray(obj.steps) ? obj.steps : [];\n  for (let i = steps.length - 1; i >= 0; i--) {\n    const contents = Array.isArray(steps[i]?.content) ? steps[i].content : [];\n    for (const part of contents) {\n      if (typeof part?.data === 'string' && part.data.length > 1000) {\n        return part.data.replace(/^data:[^;]+;base64,/i, '').replace(/\\s+/g, '');\n      }\n    }\n  }\n\n  // 2. Common direct / nested base64 fallbacks\n  const candidates = [\n    obj.base64Video,\n    obj.video_base64,\n    obj.data?.video_base64,\n    obj.response?.video_base64,\n  ];\n  for (const c of candidates) {\n    if (typeof c === 'string' && c.length > 1000) {\n      return c.replace(/^data:[^;]+;base64,/i, '').replace(/\\s+/g, '');\n    }\n  }\n\n  return null;\n}\n\n// Adjust node names if yours differ on the canvas\nconst genItems = safeAllJson('Generate Videos');\nconst verifyRawItems = safeAllItems('Verify status');\nconst httpRawItems = safeAllItems('HTTP Request');\n\nconst byInteractionId = new Map();\nfor (const row of genItems) {\n  const key = getInteractionId(row);\n  if (key && !byInteractionId.has(key)) {\n    byInteractionId.set(key, row);\n  }\n}\n\n// Index binaries from Verify status\nconst binaryByInteractionId = new Map();\nconst binaryByVideoId = new Map();\nfor (const vItem of verifyRawItems) {\n  const bin = vItem?.binary?.data;\n  if (!bin) continue;\n  const vId = getInteractionId(vItem.json || {});\n  const vid = vItem.json?.video_id;\n  if (vId && !binaryByInteractionId.has(vId)) binaryByInteractionId.set(vId, bin);\n  if (vid && !binaryByVideoId.has(vid)) binaryByVideoId.set(vid, bin);\n}\n\n// Index HTTP responses for base64 fallback\nconst httpByInteractionId = new Map();\nfor (const hItem of httpRawItems) {\n  const j = hItem?.json || {};\n  const id = getInteractionId(j);\n  if (id && !httpByInteractionId.has(id)) httpByInteractionId.set(id, j);\n}\n\nconst usedGenIndexes = new Set();\nconst verifiedItems = $input.all();\nconst results = [];\n\nfor (let idx = 0; idx < verifiedItems.length; idx++) {\n  const item = verifiedItems[idx];\n  const v = item?.json || {};\n  const vId = getInteractionId(v);\n\n  let matchedMeta = null;\n  let matchMethod = 'none';\n\n  // 1. Exact interaction_id match\n  if (vId && byInteractionId.has(vId)) {\n    matchedMeta = byInteractionId.get(vId);\n    matchMethod = 'interaction_id';\n    const foundIdx = genItems.indexOf(matchedMeta);\n    if (foundIdx !== -1) usedGenIndexes.add(foundIdx);\n  }\n\n  // 2. Index fallback\n  if (!matchedMeta && genItems[idx] && !usedGenIndexes.has(idx)) {\n    matchedMeta = genItems[idx];\n    usedGenIndexes.add(idx);\n    matchMethod = 'index_fallback';\n  }\n\n  // 3. Text fallback\n  if (!matchedMeta) {\n    const haystack = normalizeText(\n      v.prompt || v.concept || v.topic || v.title || ''\n    );\n    if (haystack) {\n      const foundIdx = genItems.findIndex((g, i) => {\n        if (usedGenIndexes.has(i)) return false;\n        const needle = normalizeText(g.title || g.topic || '');\n        return needle.length > 8 && haystack.includes(needle);\n      });\n      if (foundIdx !== -1) {\n        matchedMeta = genItems[foundIdx];\n        usedGenIndexes.add(foundIdx);\n        matchMethod = 'text_fallback';\n      }\n    }\n  }\n\n  const meta = matchedMeta || {};\n  const videoId = v.video_id ?? meta.video_id ?? null;\n  const resolution = v.resolution || meta.resolution || '360p';\n\n  const idPart = sanitizeSlug(videoId || vId || 'video', 40);\n  const titlePart = sanitizeSlug(v.title || meta.title || meta.topic || '', 48);\n  const resPart = sanitizeSlug(resolution, 10);\n  const rebuiltFileName =\n    videoId || v.title || meta.title\n      ? [idPart, titlePart, resPart].filter(Boolean).join('_') + '.mp4'\n      : v.drive_file_name;\n\n  const rebuiltFolderSlug = sanitizeSlug(\n    v.service_id ||\n      meta.service_id ||\n      v.service_name ||\n      meta.service_name ||\n      v.drive_folder_slug ||\n      'general',\n    32\n  );\n\n  // Derive status booleans consistently for the If node\n  const rawStatus = String(\n    v.generation_status || v.gemini_status || v.status || ''\n  ).toLowerCase();\n\n  const generationError = v.generation_error ?? v.error?.message ?? null;\n  const hasError = Boolean(generationError);\n\n  const isFailed =\n    typeof v.is_failed === 'boolean'\n      ? v.is_failed\n      : rawStatus === 'failed' || rawStatus === 'error' || hasError;\n\n  const isCompleted =\n    typeof v.is_completed === 'boolean'\n      ? v.is_completed\n      : !isFailed &&\n        (rawStatus === 'completed' || rawStatus === 'succeeded' || rawStatus === 'done');\n\n  const isProcessing =\n    typeof v.is_processing === 'boolean'\n      ? v.is_processing\n      : !isCompleted && !isFailed;\n\n  const generationStatus =\n    v.generation_status ||\n    (isCompleted ? 'completed' : isFailed ? 'failed' : 'processing');\n\n  // Recover binary 'data' from current item, Verify status, or HTTP Request base64\n  let recoveredBinaryData =\n    item?.binary?.data ||\n    (vId && binaryByInteractionId.get(vId)) ||\n    (videoId && binaryByVideoId.get(videoId)) ||\n    verifyRawItems[idx]?.binary?.data ||\n    null;\n\n  if (!recoveredBinaryData && isCompleted) {\n    const hJson =\n      (vId && httpByInteractionId.get(vId)) || httpRawItems[idx]?.json || {};\n    const b64 = findBase64Video(hJson);\n    if (b64) {\n      const buf = Buffer.from(b64, 'base64');\n      const fileName = rebuiltFileName || `${vId || 'video'}.mp4`;\n      if (typeof this?.helpers?.prepareBinaryData === 'function') {\n        recoveredBinaryData = await this.helpers.prepareBinaryData(\n          buf,\n          fileName,\n          'video/mp4'\n        );\n      } else {\n        recoveredBinaryData = {\n          data: buf.toString('base64'),\n          mimeType: 'video/mp4',\n          fileName,\n          fileExtension: 'mp4',\n        };\n      }\n    }\n  }\n\n  // Strip transient fields from meta so they don't shadow live status\n  const {\n    status: _mStatus,\n    gemini_status: _mGemStatus,\n    generation_status: _mGenStatus,\n    generation_error: _mErr,\n    is_completed: _mComp,\n    is_failed: _mFail,\n    is_processing: _mProc,\n    ...safeMeta\n  } = meta;\n\n  const out = {\n    json: {\n      ...safeMeta,\n      ...v,\n      video_id: videoId,\n      service_id: v.service_id ?? meta.service_id ?? null,\n      service_name: v.service_name ?? meta.service_name ?? null,\n      video_number: v.video_number ?? meta.video_number ?? null,\n      topic: v.topic ?? meta.topic ?? null,\n      title: v.title ?? meta.title ?? null,\n      content_angle: v.content_angle ?? meta.content_angle ?? null,\n      hook: v.hook ?? meta.hook ?? null,\n      concept: v.concept ?? meta.concept ?? null,\n      key_message: v.key_message ?? meta.key_message ?? null,\n      call_to_action: v.call_to_action ?? meta.call_to_action ?? null,\n      interaction_id: vId || meta.interaction_id || null,\n      drive_file_name: rebuiltFileName,\n      drive_folder_slug: rebuiltFolderSlug,\n      generation_status: generationStatus,\n      generation_error: generationError,\n      is_completed: isCompleted,\n      is_failed: isFailed,\n      is_processing: isProcessing,\n      retry_count: Number(v.retry_count ?? meta.retry_count ?? 0),\n      _metadata_match_method: matchMethod,\n      _has_binary_data: Boolean(recoveredBinaryData),\n    },\n  };\n\n  if (item?.pairedItem !== undefined) {\n    out.pairedItem = item.pairedItem;\n  }\n\n  if (recoveredBinaryData) {\n    out.binary = {\n      ...(item?.binary || {}),\n      data: recoveredBinaryData,\n    };\n  }\n\n  results.push(out);\n}\n\nreturn results;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1264,
+        -128
+      ],
+      "id": "bff10a8d-d11d-495c-9d21-0a090d91b440",
+      "name": "Verify status"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst items = $input.all();\n\nconst baseUrl =\n  'https://generativelanguage.googleapis.com/v1beta/interactions';\n\nconst results = [];\n\nfunction cleanText(value) {\n  if (value === undefined || value === null) return '';\n  return String(value)\n    .replace(/\\u2011/g, '-')\n    .replace(/\\s+/g, ' ')\n    .trim();\n}\n\nfunction buildPrompt(d) {\n  return `\nCreate a realistic, cinematic 15-second vertical (9:16) video\nfor a US residential construction and remodeling company.\n\nSERVICE:\n${cleanText(d.service_name)}\n\nVIDEO TITLE:\n${cleanText(d.title)}\n\nTOPIC:\n${cleanText(d.topic)}\n\nCONTENT ANGLE:\n${cleanText(d.content_angle)}\n\nOPENING HOOK:\n${cleanText(d.hook)}\n\nVIDEO CONCEPT:\n${cleanText(d.concept)}\n\nKEY MESSAGE:\n${cleanText(d.key_message)}\n\nCALL TO ACTION:\n${cleanText(d.call_to_action)}\n\nVISUAL DIRECTION:\n- Show authentic residential construction and remodeling.\n- Use realistic US homes, materials, tools, and workmanship.\n- Use cinematic camera movement and natural lighting.\n- Make the opening visually engaging.\n- Show a clear visual progression that communicates the concept.\n- Keep every scene relevant to the service.\n\nAUDIO:\n- Include natural construction and environmental sounds.\n- No voiceover, narration, or dialogue.\n- No background music.\n- No captions, text overlays, logos, or watermarks.\n\nThe result should look like professional footage captured\nat a real residential construction project, not CGI.\n`.trim();\n}\n\nfor (const item of items) {\n  const d = item.json || {};\n\n  const apiKey = cleanText(\n    d.gemini_api_key || d.api_key\n  );\n\n  if (!apiKey) {\n    throw new Error(\n      `Missing Gemini API key for video_id: ${d.video_id || 'unknown'}`\n    );\n  }\n\n  const requiredFields = [\n    'video_id',\n    'service_id',\n    'service_name',\n    'title',\n    'hook',\n    'concept'\n  ];\n\n  const missing = requiredFields.filter(\n    field => !cleanText(d[field])\n  );\n\n  if (missing.length) {\n    throw new Error(\n      `Missing fields for ${d.video_id || 'unknown'}: ${missing.join(', ')}`\n    );\n  }\n\n  const prompt = buildPrompt(d);\n\n  const interaction = await this.helpers.httpRequest({\n    method: 'POST',\n    url: baseUrl,\n    headers: {\n      'Content-Type': 'application/json',\n      'x-goog-api-key': apiKey\n    },\n    body: {\n      model: 'gemini-omni-1.2-flash',\n      background: true,\n      store: true,\n      input: [\n        {\n          type: 'user_input',\n          content: [\n            {\n              type: 'text',\n              text: prompt\n            }\n          ]\n        }\n      ],\n      response_format: [\n        {\n          type: 'video',\n          delivery: 'inline',\n          duration: '15s',\n          aspect_ratio: '9:16',\n          resolution: '360p'\n        }\n      ],\n      generation_config: {\n        video_config: {\n          task: 'text_to_video'\n        }\n      }\n    },\n    json: true\n  });\n\n  if (!interaction.id) {\n    throw new Error(\n      `No interaction ID returned for ${d.video_id}: ${JSON.stringify(interaction)}`\n    );\n  }\n\n  results.push({\n    json: {\n      // Original Workflow 1 data\n      video_id: d.video_id,\n      service_id: d.service_id,\n      service_name: d.service_name,\n      video_number: d.video_number,\n      topic: d.topic,\n      title: d.title,\n      content_angle: d.content_angle,\n      hook: d.hook,\n      concept: d.concept,\n      key_message: d.key_message,\n      call_to_action: d.call_to_action,\n\n      // Gemini tracking data\n      interaction_id: interaction.id,\n      generation_status: interaction.status || 'in_progress',\n      retry_count: 0\n    }\n  });\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        656,
+        -128
+      ],
+      "id": "46ff263f-1a06-4391-a257-bcf9fbef1efb",
+      "name": "Generate Videos"
+    },
+    {
+      "parameters": {
+        "url": "=https://generativelanguage.googleapis.com/v1beta/interactions/{{ $json.interaction_id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-goog-api-key"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1088,
+        -128
+      ],
+      "id": "d9349eb3-2ba7-4f6d-9d20-b59ac3f8ac41",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        224
+      ],
+      "id": "7d7dcfe8-c071-4213-bb7d-e7d3e0291fe0",
+      "name": "Wait",
+      "webhookId": "672f1af7-4647-4eee-96b8-e6c1a2ab4170"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst driveItems = $input.all();\nconst verifyItems = $('Verify status').all();\n\nif (driveItems.length !== verifyItems.length) {\n  throw new Error(\n    `Item mismatch: Drive=${driveItems.length}, Verify=${verifyItems.length}`\n  );\n}\n\nreturn driveItems.map((item, index) => {\n  const drive = item.json || {};\n  const verify = verifyItems[index].json || {};\n\n  // Original metadata and verification information\n  const interactionId = verify.interaction_id;\n\n  if (!interactionId) {\n    throw new Error(`Missing interaction_id for item ${index}`);\n  }\n\n  // if (!verify.video_id) {\n  //   throw new Error(`Missing video_id for item ${index}`);\n  // }\n\n  // Verify Google Drive upload\n  const uploadVerified = Boolean(\n    drive.id &&\n    drive.name &&\n    drive.mimeType === 'video/mp4' &&\n    Number(drive.size) > 0\n  );\n\n  return {\n    json: {\n      // Video metadata\n      video_id: verify.video_id,\n      service_id: verify.service_id,\n      service_name: verify.service_name,\n      video_number: verify.video_number,\n      topic: verify.topic,\n      title: verify.title,\n      content_angle: verify.content_angle,\n      hook: verify.hook,\n      concept: verify.concept,\n      key_message: verify.key_message,\n      call_to_action: verify.call_to_action,\n\n      // Gemini\n      interaction_id: interactionId,\n      generation_status: verify.generation_status,\n      resolution: verify.resolution,\n\n      // Google Drive\n      drive_file_id: drive.id,\n      drive_file_name: drive.name,\n      drive_mime_type: drive.mimeType,\n      drive_url: drive.webViewLink || null,\n      drive_download_url: drive.webContentLink || null,\n      drive_folder_id: drive.parents?.[0] || null,\n      drive_file_size: drive.size,\n      drive_md5_checksum: drive.md5Checksum || null,\n      drive_created_at: drive.createdTime || null,\n\n      // Status\n      upload_verified: uploadVerified,\n      storage_status: uploadVerified ? 'uploaded' : 'failed',\n      instagram_status: 'pending',\n      instagram_post_id: null,\n      facebook_status: 'pending',\n      facebook_post_id: null,\n\n      recordKey: verify.video_id || verify.interaction_id,\n\n      created_at: new Date().toISOString()\n    }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1088,
+        224
+      ],
+      "id": "bdd3c754-0f70-43d3-b56e-f414b55a7ea8",
+      "name": "Verify upload"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "b5546a8e-46a4-4d44-b276-8311f94b0d50",
+              "leftValue": "={{ $json.upload_verified }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1312,
+        224
+      ],
+      "id": "7e8a6fd6-8153-454e-9e99-5325e16c3b04",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "amount": 2,
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.2,
+      "position": [
+        1552,
+        240
+      ],
+      "id": "798116b5-f095-4b0e-908a-585b84d5dc6e",
+      "name": "Retry",
+      "webhookId": "606f9352-e51f-40cc-be4b-e77b80d44f6a"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.drive_file_id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2336,
+        0
+      ],
+      "id": "f1b92458-acdf-487e-8f30-b2f50ea20afa",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "aN4XKnNRExZ3gkzn",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 2,
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.2,
+      "position": [
+        2144,
+        0
+      ],
+      "id": "f81ef858-1ceb-46e9-8fd1-9b7bf3d12201",
+      "name": "Wait-to-upload",
+      "webhookId": "b7e5fc05-c8cb-4977-8fc0-e0c2d7a8f3af"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nreturn items.map((item, index) => {\n  const binary = item.binary?.data;\n  const json = item.json || {};\n\n  const downloadVerified = Boolean(\n    binary &&\n    binary.fileName &&\n    binary.mimeType === 'video/mp4' &&\n    binary.fileSize\n  );\n\n  return {\n    json: {\n      ...json,\n      download_verified: downloadVerified,\n      download_status: downloadVerified ? 'downloaded' : 'failed',\n      download_file_name: binary?.fileName || null,\n      download_mime_type: binary?.mimeType || null,\n      download_file_size: binary?.fileSize || null,\n    },\n    binary: item.binary,\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2560,
+        0
+      ],
+      "id": "043d5b63-c27a-455a-890d-886d662eb9bc",
+      "name": "File ready for upload"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "ed5221ed-a296-4e4b-b2ee-e70aa5c675f7",
+              "leftValue": "={{ $json.download_status }}",
+              "rightValue": "downloaded",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "97e5525a-79c5-48c1-97cd-7868806ebe8c",
+              "leftValue": "={{ $json.download_verified }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2784,
+        0
+      ],
+      "id": "7e3a074d-4ca4-44e6-9632-5752c55eeb5a",
+      "name": "Wait to retry download for upload"
+    },
+    {
+      "parameters": {
+        "amount": 2,
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.2,
+      "position": [
+        3072,
+        16
+      ],
+      "id": "ae98b32c-268b-4b5e-95a6-3e0f5d476bf5",
+      "name": "Wait-verify-download",
+      "webhookId": "e3bab2d1-9967-4bc0-998e-a620b386f48a"
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "upload",
+        "title": "={{ $json.title }} || \"Construction Video\"",
+        "regionCode": "PK",
+        "categoryId": "1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [
+        3296,
+        -16
+      ],
+      "id": "fdbe0410-3dc3-4af3-98d0-472c372aa37d",
+      "name": "Upload a video",
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "bTpDtTpVSzdQL3QC",
+          "name": "YouTube account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1vkYVtPcrz2yDlhtTu0J0ZXRP6nSgs6-qfAn_-26zOqc",
+          "mode": "list",
+          "cachedResultName": "AI Powered Construction Video Agency",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vkYVtPcrz2yDlhtTu0J0ZXRP6nSgs6-qfAn_-26zOqc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 896100240,
+          "mode": "list",
+          "cachedResultName": "Generated_Videos",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vkYVtPcrz2yDlhtTu0J0ZXRP6nSgs6-qfAn_-26zOqc/edit#gid=896100240"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "video_id": "={{ $json.video_id }}",
+            "service_id": "={{ $json.service_id }}",
+            "title": "={{ $json.title }}",
+            "interaction_id": "={{ $json.interaction_id }}",
+            "drive_file_id": "={{ $json.drive_file_id }}",
+            "drive_url": "={{ $json.drive_url }}",
+            "generation_status": "={{ $json.generation_status }}",
+            "storage_status": "={{ $json.storage_status }}",
+            "instagram_status": "={{ $json.instagram_status }}",
+            "facebook_status": "={{ $json.facebook_status }}",
+            "created_at": "={{ $json.created_at }}",
+            "facebook_post_id": "={{ $json.facebook_post_id }}",
+            "instagram_post_id": "={{ $json.instagram_post_id }}",
+            "record_key": "={{ $json.recordKey }}"
+          },
+          "matchingColumns": [
+            "record_key"
+          ],
+          "schema": [
+            {
+              "id": "video_id",
+              "displayName": "video_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "service_id",
+              "displayName": "service_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "interaction_id",
+              "displayName": "interaction_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "drive_file_id",
+              "displayName": "drive_file_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "drive_url",
+              "displayName": "drive_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "generation_status",
+              "displayName": "generation_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "storage_status",
+              "displayName": "storage_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "instagram_status",
+              "displayName": "instagram_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "instagram_post_id",
+              "displayName": "instagram_post_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "facebook_status",
+              "displayName": "facebook_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "facebook_post_id",
+              "displayName": "facebook_post_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "record_key",
+              "displayName": "record_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1776,
+        80
+      ],
+      "id": "aeeb01f3-78ca-4796-beb5-05768ed6529b",
+      "name": "Add-to-sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fyOCEVnRhrsr9zAL",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Once Per Day": {
+      "main": [
+        [
+          {
+            "node": "Set API Keys",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Google Sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create List": {
+      "main": [
+        [
+          {
+            "node": "Validate list formatting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set API Keys": {
+      "main": [
+        [
+          {
+            "node": "Load Google Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate list formatting": {
+      "main": [
+        [
+          {
+            "node": "Generate Videos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Set API Keys",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Create List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        []
+      ]
+    },
+    "Fail Check": {
+      "main": [
+        [
+          {
+            "node": "Wait to retry",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait to retry": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 5 mins": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify status": {
+      "main": [
+        [
+          {
+            "node": "Fail Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Videos": {
+      "main": [
+        [
+          {
+            "node": "Wait 5 mins",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Verify status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Verify upload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify upload": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Add-to-sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Retry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retry": {
+      "main": [
+        [
+          {
+            "node": "Verify upload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "File ready for upload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait-to-upload": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "File ready for upload": {
+      "main": [
+        [
+          {
+            "node": "Wait to retry download for upload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait-verify-download": {
+      "main": [
+        [
+          {
+            "node": "File ready for upload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait to retry download for upload": {
+      "main": [
+        [
+          {
+            "node": "Upload a video",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait-verify-download",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add-to-sheet": {
+      "main": [
+        [
+          {
+            "node": "Wait-to-upload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "8de01fca-5341-4ffe-90b9-381da56cbe17",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "697a7925326ab697ae585500b1507990904f99682541c842c70ff0b69bd1dfb5"
+  },
+  "nodeGroups": [],
+  "id": "BJYRjmCWrVRD9C52",
+  "tags": []
+}
